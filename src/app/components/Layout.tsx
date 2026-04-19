@@ -2,12 +2,13 @@ import { LayoutGrid, Code2, Trophy, Settings, Sun, Moon, User as UserIcon, Calen
 import { Link, Outlet, useLocation } from "react-router";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { useAppSelector } from "../../store/hooks";
 
 export function Layout() {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-
+  const user = useAppSelector((state) => state.auth.user);
   useEffect(() => setMounted(true), []);
 
   return (
@@ -16,10 +17,10 @@ export function Layout() {
       <header className="flex h-16 items-center justify-between border-b border-zinc-200 dark:border-zinc-800 px-4 lg:px-6 bg-white dark:bg-zinc-900 flex-shrink-0 z-20 transition-colors duration-300">
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 bg-indigo-600 text-white rounded-lg flex items-center justify-center font-bold text-sm shadow-sm shadow-indigo-600/20">
-            C
+            D
           </div>
           <h1 className="text-lg font-semibold tracking-tight">
-            Core Tracker
+            Daily Tracker
           </h1>
         </div>
         <div className="flex items-center gap-4">
@@ -34,7 +35,16 @@ export function Layout() {
           )}
           <Link to="/profile" title="Profile">
             <div className="h-8 w-8 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center overflow-hidden hover:ring-2 hover:ring-indigo-500/50 transition-all cursor-pointer">
-              <UserIcon size={16} className="text-zinc-500 dark:text-zinc-400" />
+              {user?.photoURL ? (
+          <img 
+            src={user.photoURL} 
+            alt={user.name || "User"} 
+            className="h-full w-full object-cover grayscale group-hover:grayscale-0 transition-all"
+            referrerPolicy="no-referrer" // Important for Google images to load
+          />
+        ) : (
+          <UserIcon size={18} className="text-zinc-500 dark:text-zinc-400" />
+        )}
             </div>
           </Link>
         </div>

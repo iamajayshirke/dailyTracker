@@ -1,19 +1,42 @@
-import { useState } from "react";
 import { ArrowRight, Code2, Clock, CheckCircle2, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useAppDispatch } from "../../store/hooks";
 import { setUser } from "../../store/slices/authSlice";
+import { db, signInWithGoogle } from "../../config/firebase";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 
 export function Landing() {
   const dispatch = useAppDispatch();
   const { theme, setTheme } = useTheme();
 
-  const handleSignIn = () => {
-    dispatch(setUser({
-      name: "Alex Dev",
-      email: "alex@example.com",
-      role: "Software Engineer & Creator",
-    }));
+  const handleSignIn = async () => {
+    try {
+      const result = await signInWithGoogle();
+      const user = result.user;
+
+      const userData = {
+      uid: user.uid,
+      name: user.displayName,
+      email: user.email,
+      photoURL: user.photoURL,
+      lastLogin: serverTimestamp(), // Records the active session
+    };
+
+    // 2. Sync to Firestore (Update or Create)
+    // Path: /users/{uid}
+    const userRef = doc(db, "users", user.uid);
+    await setDoc(userRef, userData, { merge: true });
+
+
+      dispatch(setUser({
+        name: user.displayName,
+        email: user.email,
+        uid: user.uid, // Store the UID for Firestore queries
+        photoURL: user.photoURL,
+      }));
+    } catch (error) {
+      console.error("Auth Failed:", error);
+    }
   };
 
   return (
